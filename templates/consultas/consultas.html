@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block container %}
+<div class="w-full min-h-screen bg-[#B0C6D1] p-8 font-sans">
+    <div class="max-w-4xl mx-auto bg-white bg-opacity-40 p-6 rounded-lg shadow-lg border-2 border-white">
+        <h2 class="text-2xl font-black text-gray-800 mb-6 uppercase italic">Consulta de Ventas</h2>
+
+        <form method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 items-end">
+            {{ form.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{csrf_token()}}"/>
+            <div>
+                <label class="block text-sm font-bold mb-1 italic">Por Día:</label>
+                {{ form.dia_semana(class="w-full p-2 border border-gray-400 rounded bg-white") }}
+            </div>
+            <div>
+                <label class="block text-sm font-bold mb-1 italic">Por Mes:</label>
+                {{ form.mes(class="w-full p-2 border border-gray-400 rounded bg-white") }}
+            </div>
+            <button type="submit" class="bg-blue-900 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 transition">
+                BUSCAR VENTAS
+            </button>
+        </form>
+        <div class="bg-white rounded-md overflow-hidden shadow-md">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-gray-800 text-white">
+                    <tr>
+                        <th class="px-4 py-2">Cliente</th>
+                        <th class="px-4 py-2">Fecha</th>
+                        <th class="px-4 py-2 text-right">Total</th>
+                        <th class="px-4 py-2">Detalles</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if pedidos %}
+                        {% for p_obj, c_obj in pedidos %}
+                        <tr class="border-b hover:bg-gray-50 text-gray-700">
+                            <td class="px-4 py-2 font-medium">{{ c_obj.nombre }}</td>
+                            <td class="px-4 py-2">{{ p_obj.fecha.strftime('%d/%m/%Y') }}</td>
+                            <td class="px-4 py-2 text-right font-bold">${{ "{:,.2f}".format(p_obj.total) }}</td>
+                            <td class="px-4 py-2">
+                                <a href="{{ url_for('consultas.consultaDetalles', id=p_obj.id_pedido) }}" 
+                                class="text-red-600 font-bold text-xs underline">
+                                Detalles
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="px-4 py-8 text-center text-gray-500 italic">
+                                No se encontraron ventas con esos filtros.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+                {% if pedidos %}
+                <tfoot class="bg-gray-100">
+                    <tr>
+                        <td colspan="2" class="px-4 py-3 text-right font-black text-xl uppercase italic">Total Acumulado:</td>
+                        <td class="px-4 py-3 text-right font-black text-2xl text-blue-900">${{ "{:,.2f}".format(total) }}</td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+        
+        <div class="mt-6">
+            <a href="{{ url_for('pizzas.indexPizzas') }}" class="text-gray-700 font-bold underline hover:text-black">
+                ← Realizar Nuevo Pedido
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

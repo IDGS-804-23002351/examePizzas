@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block container %}
+{% import "_macros.html" as macros %}
+
+<div class="w-full min-h-screen bg-[#B0C6D1] p-8 font-sans">
+    <div class="max-w-6xl mx-auto">
+        <form method="POST" action="{{ url_for('pizzas.indexPizzas') }}" novalidate>
+            {{ forms.csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{csrf_token()}}"/>
+            
+            {# --- FORMULARIO DE CAPTURA --- #}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div class="space-y-6">
+                    <div>{{ macros.camposNuevos(forms.nombre, class="w-full p-2 border border-gray-400 bg-white") }}</div>
+                    <div class="border-2 border-white p-4 h-44 shadow-sm bg-white bg-opacity-30">
+                        <span class="block text-sm font-bold underline mb-2 italic">Tamaño Pizza</span>
+                        <div class="space-y-2">
+                            {% for subfield in forms.tamano %}
+                                <label class="flex items-center text-sm cursor-pointer">
+                                    {{ subfield(class="mr-2") }} {{ subfield.label.text }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div>{{ macros.camposNuevos(forms.direccion, class="w-full p-2 border border-gray-400 bg-white") }}</div>
+                    <div class="border-2 border-white p-4 h-44 shadow-sm bg-white bg-opacity-30">
+                        <span class="block text-sm font-bold underline mb-2 italic">Ingredientes</span>
+                        <div class="space-y-1">
+                            {% for subfield in forms.ingredientes %}
+                                <label class="flex items-center text-xs cursor-pointer">
+                                    {{ subfield(class="mr-2") }} {{ subfield.label.text }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 flex flex-col">
+                    <div>{{ macros.camposNuevos(forms.telefono, class="w-full p-2 border border-gray-400 bg-white") }}</div>
+                    <div class="flex flex-col space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Fecha del Pedido</label>
+                            {{ forms.fecha_pedido(class="w-full p-2 border border-gray-400 bg-white", type="date") }}
+                        </div>
+                        <div>{{ macros.camposNuevos(forms.num_pizzas, class="w-full p-2 border border-gray-400 bg-white") }}</div>
+                        <button type="submit" name="btn" value="agregar" class="w-40 self-center bg-gray-200 border-2 border-gray-500 text-gray-800 font-bold py-2 px-4 rounded-md hover:bg-white transition shadow-md">
+                            Agregar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-white border-1 mb-8">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                {# --- TABLA DE CARRITO --- #}
+                <div class="flex flex-col space-y-4">
+                    <div class="bg-[#BAC9D1] rounded-md border-2 border-white shadow-lg min-h-[250px] overflow-hidden">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-white bg-opacity-50 border-b-2 border-white">
+                                <tr>
+                                    <th class="px-4 py-2">Tamaño</th>
+                                    <th class="px-4 py-2">Ingredientes</th>
+                                    <th class="px-4 py-2">Cant.</th>
+                                    <th class="px-4 py-2">SubTotal</th>
+                                    <th class="px-4 py-2">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in carrito %}
+                                <tr class="border-b border-white border-opacity-30">
+                                    <td class="px-4 py-2">{{ item.tamano_txt }}</td>
+                                    <td class="px-4 py-2 text-xs">{{ item.ingredientes }}</td>
+                                    <td class="px-4 py-2 text-center">{{ item.cantidad }}</td>
+                                    <td class="px-4 py-2 font-bold">${{ "%.2f"|format(item.subtotal) }}</td>
+                                    <td class="px-4 py-2">
+                                        <a href="{{ url_for('pizzas.quitar', id=loop.index0) }}" class="text-red-600 font-bold text-xs underline">Quitar</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="submit" name="btn" value="terminar" class="bg-green-100 border-2 border-green-500 text-green-700 font-bold py-2 px-8 rounded-md hover:bg-green-600 hover:text-white transition shadow-sm self-end">
+                        Terminar Pedido
+                    </button>
+                </div>
+
+                {# --- REPORTE DE VENTAS --- #}
+                <div class="border-2 border-white p-6 bg-gray-400 bg-opacity-20 rounded-md shadow-lg min-h-[400px] flex flex-col justify-between">
+                    <div>
+                        <span class="block text-xs italic font-bold uppercase border-b border-white pb-1 mb-4 text-gray-700">Ventas del Día</span>
+                    
+                        <div class="space-y-3">
+                            {% for venta in ventas_dia %}
+                                <div class="flex justify-between items-center border-b border-white border-opacity-40 pb-1">
+                                    <span class="capitalize text-gray-800 font-medium">{{ venta.nombre }}</span>
+                                    <span class="font-bold text-gray-900">${{ "%.2f"|format(venta.total) }}</span>
+                                </div>
+                            {% else %}
+                                <p class="text-sm italic text-gray-500 text-center py-10">No hay ventas registradas hoy.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t-2 border-white text-center">
+                        <p class="text-lg font-bold italic text-gray-900">Ventas totales del día:</p>
+                        <span class="text-5xl block text-blue-900 font-black mt-2">
+                            ${{ "%.2f"|format(total_dia) if total_dia else '0.00' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
